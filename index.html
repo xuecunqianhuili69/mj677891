@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>请听完音频解锁</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 30px 20px; background-color: #f9f9f9; color: #333; }
+        .container { max-width: 500px; margin: 0 auto; background: #fff; padding: 30px 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        audio { width: 100%; margin: 20px 0; }
+        #download-btn { display: none; padding: 14px 28px; background-color: #07c160; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; box-sizing: border-box; }
+        #download-btn:active { background-color: #06ad56; }
+        .tip { font-size: 14px; color: #888; margin-top: 15px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🎧 请完整听完音频</h2>
+        <p class="tip">音频播放完毕后，下方才会出现下载按钮</p>
+
+        <!-- 请将 src 替换为你自己的音频文件地址 -->
+        <audio id="audioPlayer" controls preload="auto">
+            <source src="YOUR_AUDIO_FILE.mp3" type="audio/mpeg">
+            你的浏览器不支持音频播放。
+        </audio>
+
+        <!-- 隐藏的下载按钮 -->
+        <button id="download-btn">✅ 音频听完，点击下载文件</button>
+        <div id="unlock-msg" class="tip" style="display:none; color: #07c160; font-weight: bold;">已解锁！</div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('audioPlayer');
+        const downloadBtn = document.getElementById('download-btn');
+        const unlockMsg = document.getElementById('unlock-msg');
+        let hasListenedEnough = false;
+
+        // 监听播放进度，防止用户直接拖动进度条跳过
+        audio.addEventListener('timeupdate', function() {
+            // 当播放进度超过总时长的95%时，标记为“充分收听”
+            if (audio.duration > 0) {
+                if (audio.currentTime / audio.duration >= 0.95) {
+                    hasListenedEnough = true;
+                }
+            }
+        });
+
+        // 核心逻辑：监听音频播放结束事件
+        audio.addEventListener('ended', function() {
+            // 只有当完整播放（或达到95%以上）时，才解锁下载按钮
+            if (hasListenedEnough) {
+                downloadBtn.style.display = 'block';
+                unlockMsg.style.display = 'block';
+                downloadBtn.onclick = function() {
+                    // 替换为你想要下载的文件直链或网页地址
+                    window.location.href = 'YOUR_DOWNLOAD_FILE_URL'; 
+                };
+            } else {
+                alert('请从头完整听完音频，不要拖动进度条哦！');
+                audio.currentTime = 0; // 重置播放，强制重听
+            }
+        });
+
+        // 防止用户通过某些方式重置进度条后直接拖动到末尾作弊
+        audio.addEventListener('seeking', function() {
+            if (audio.currentTime >= audio.duration - 1 && !hasListenedEnough) {
+                audio.currentTime = 0;
+            }
+        });
+    </script>
+</body>
+</html>
